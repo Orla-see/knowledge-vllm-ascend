@@ -14,7 +14,7 @@ from typing import Any
 
 
 CARD_ROOT = Path(__file__).resolve().parent.parent / "cards"
-FRONTMATTER_RE = re.compile(r"\A---\n(?P<meta>.*?)\n---\n(?P<body>.*)\Z", re.DOTALL)
+FRONTMATTER_RE = re.compile(r"\A---\r?\n(?P<meta>.*?)\r?\n---\r?\n(?P<body>.*)\Z", re.DOTALL)
 
 
 def utc_now() -> str:
