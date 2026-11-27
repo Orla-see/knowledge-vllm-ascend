@@ -7,13 +7,16 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
 
-CARD_ROOT = Path(__file__).resolve().parent.parent / "cards"
+PACKAGE_CARD_ROOT = Path(__file__).resolve().parent.parent / "cards"
+DEFAULT_CARD_ROOT = Path(r"D:\昇腾计算\01新手材料\knowledge")
+ROOT_ENVIRONMENT_VARIABLE = "LLM_INFERENCE_KNOWLEDGE_ROOT"
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(?P<meta>.*?)\r?\n---\r?\n(?P<body>.*)\Z", re.DOTALL)
 
 
@@ -96,6 +99,17 @@ def card_paths(root: Path) -> list[Path]:
     return sorted(path for path in root.glob("*.md") if path.is_file())
 
 
+def resolve_root(explicit_root: str | None) -> Path:
+    if explicit_root:
+        return Path(explicit_root)
+    configured_root = os.environ.get(ROOT_ENVIRONMENT_VARIABLE)
+    if configured_root:
+        return Path(configured_root)
+    if os.name == "nt" and Path("D:\\").exists():
+        return DEFAULT_CARD_ROOT
+    return PACKAGE_CARD_ROOT
+
+
 def read_input(path: str) -> dict[str, Any]:
     if path == "-":
         return json.load(sys.stdin)
@@ -103,7 +117,7 @@ def read_input(path: str) -> dict[str, Any]:
 
 
 def capture(args: argparse.Namespace) -> int:
-    root = ensure_root(Path(args.root) if args.root else CARD_ROOT)
+    root = ensure_root(resolve_root(args.root))
     payload = read_input(args.input)
     question = str(payload.get("question", "")).strip()
     answer = str(payload.get("answer", "")).strip()
@@ -170,7 +184,7 @@ def query_tokens(value: str) -> list[str]:
 
 
 def search(args: argparse.Namespace) -> int:
-    root = Path(args.root) if args.root else CARD_ROOT
+    root = resolve_root(args.root)
     query = args.query.casefold().strip()
     tokens = query_tokens(query)
     results: list[dict[str, Any]] = []
@@ -199,7 +213,7 @@ def search(args: argparse.Namespace) -> int:
 
 
 def show(args: argparse.Namespace) -> int:
-    root = Path(args.root) if args.root else CARD_ROOT
+    root = resolve_root(args.root)
     candidate = root / f"{args.id}.md"
     if not candidate.exists():
         raise SystemExit(f"card not found: {args.id}")
@@ -208,7 +222,7 @@ def show(args: argparse.Namespace) -> int:
 
 
 def list_cards(args: argparse.Namespace) -> int:
-    root = Path(args.root) if args.root else CARD_ROOT
+    root = resolve_root(args.root)
     cards = []
     for path in card_paths(root):
         card = parse_card(path)

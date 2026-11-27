@@ -35,7 +35,15 @@ python <skill-dir>/scripts/card_store.py search --query "<问题关键词>" --li
 python <skill-dir>/scripts/card_store.py capture --input <temporary-json-file>
 ```
 
-输入字段和卡片格式见 [references/card-schema.md](references/card-schema.md)。脚本默认把卡片写入技能目录下的 `cards/`，也可以用 `--root` 指定 Git 工作树中的卡片目录。
+输入字段和卡片格式见 [references/card-schema.md](references/card-schema.md)。脚本默认把卡片写入 `D:\昇腾计算\01新手材料\knowledge`，也可以用 `--root` 指定其他目录，或设置 `LLM_INFERENCE_KNOWLEDGE_ROOT` 环境变量。
+
+## 与其他工具配合
+
+这是一个 Codex skill 包，`SKILL.md` 的自动发现和隐式调用由 Codex 负责。卡片文件和 `scripts/card_store.py` 使用普通 Markdown、JSON 和 Python 标准库，其他 AI 编程工具也可以直接读取和检索同一目录。
+
+- 支持 Codex skill 的宿主可以直接安装这个目录并自动调用。
+- 不支持 Codex skill 的工具可以读取 `knowledge/*.md`，或调用 `card_store.py search`、`show`、`capture` 和 `list`。
+- 其他工具不会自动获得 Codex 的技能触发机制，需要在它们的规则或提示词中加入“先检索知识卡片，再回答”的约定。
 
 ## 卡片维护
 
