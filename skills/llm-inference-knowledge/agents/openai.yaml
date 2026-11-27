@@ -1,0 +1,8 @@
+interface:
+  display_name: "LLM 推理知识卡片沉淀与检索"
+  short_description: "把已确认的 LLM 推理问答沉淀成可检索知识卡片，后续优先复用"
+  default_prompt: "使用 $llm-inference-knowledge，先检索既有知识卡片，再沉淀或回答 LLM 推理问题。"
+
+policy:
+  allow_implicit_invocation: true
+
